@@ -1,0 +1,19 @@
+:root{--bg:#101115;--card:#18191e;--line:#2a2b31;--mut:#96969e;--red:#ed1c24;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}body{background:var(--bg);color:#f5f4f2;font:14px 'DM Sans',sans-serif}
+h1,h2,h3,.logo{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase}
+header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding:16px 6%}
+.logo{font-size:24px}.logo b,.dot,h1 span{color:var(--red)}nav a{color:#ccc;text-decoration:none;margin:0 12px;font-weight:700}
+section{padding:64px 8%;border-bottom:1px solid var(--line)}
+.hero{display:flex;flex-wrap:wrap;gap:40px;justify-content:space-between;align-items:center}h1{font-size:clamp(64px,11vw,136px);line-height:.82}
+h2{font-size:56px}h3{font-size:22px}.eye{color:var(--mut);font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:700}
+p{color:var(--mut);margin:12px 0;line-height:1.6}
+button{font:700 13px 'DM Sans';color:#fff;background:var(--red);border:0;padding:13px 20px;cursor:pointer}button.alt{background:none;border:1px solid var(--line)}button:disabled{opacity:.4;cursor:default}
+.box{background:var(--card);border:1px solid var(--line);padding:24px;margin-top:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;margin:14px 0}
+.dd{position:relative;margin-top:12px}.dd>button,.opt{width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:#202126;border:1px solid var(--line);border-left:4px solid var(--c,#444);padding:8px 10px}
+.menu{position:absolute;z-index:10;left:0;right:0;max-height:300px;overflow:auto;background:#202126}.opt:hover,.opt:focus{background:color-mix(in srgb,var(--c) 28%,#202126)}
+.badge{width:34px;height:34px;flex:none;display:grid;place-items:center;background:var(--c);color:#000;border-radius:50% 50% 30% 30%;font:800 14px 'Barlow Condensed';overflow:hidden}.badge img{width:100%;height:100%;object-fit:cover}
+.num{margin-left:auto;font-size:26px;color:var(--c)}
+table{width:100%;border-collapse:collapse;margin-top:20px}th,td{padding:14px 8px;text-align:left;border-bottom:1px solid var(--line)}th{font-size:11px;color:var(--mut);text-transform:uppercase}tr.me{background:#ed1c2422}
+input{background:#202126;color:#fff;border:1px solid var(--line);padding:12px;margin-right:8px}
+.logo{display:flex;align-items:center;gap:10px}.logo img{width:38px;height:38px;border-radius:50%}
