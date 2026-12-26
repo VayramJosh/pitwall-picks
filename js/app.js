@@ -10,9 +10,20 @@ function openMenu(id,i,btn){const old=btn.parentNode.querySelector('.menu');docu
 function lock(id){const p=picks[id],say=t=>$('m_'+id).textContent=t;if(!user)return say('Sign in first (top of the page).');if(p.filter(Boolean).length<5)return say('Make all five picks first.');
 if(p.some((v,i)=>p.some((w,j)=>v==w&&clash(id,i,j))))return say('That pick is used twice.');locked[id]=true;draw()}
 const clean=s=>s.replace(/[<>&"]/g,'').slice(0,20);
-function signIn(name){user=clean(name);$('auth').innerHTML=`Signed in as <b>${user}</b>`;table()}
+function signIn(name){user=clean(name);$('auth').innerHTML=`Signed in as <b>${user}</b> <button class="alt" onclick="signOut()">Sign out</button>`;table()}
 function askName(suggest){$('auth').innerHTML=`<input id="un" value="${clean(suggest)}" placeholder="Choose a username"><button onclick="if($('un').value.trim())signIn($('un').value.trim())">Save</button>`}
-function initAuth(){$('auth').innerHTML='<button class="alt" onclick="askName(\'\')">Sign in (test)</button>';if(!GOOGLE_CLIENT_ID)return;const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=()=>{$('auth').innerHTML='';google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:r=>{const b=atob(r.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'));askName(JSON.parse(new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0)))).given_name||'')}});google.accounts.id.renderButton($('auth'),{theme:'filled_black'})};document.head.appendChild(s)}
+function enter(n){if(!clean(n).trim())return;signIn(n.trim());$('gate').style.display='none'}
+let fb=null,signup=false;
+const note=t=>$('msg').textContent=t;
+function ready(){if(!fb)note('Sign-in is not set up yet. Continue as guest for now.');return fb}
+const fail=e=>note(e.message.replace('Firebase: ',''));
+function initAuth(){if(!FIREBASE.apiKey||!window.firebase)return;firebase.initializeApp(FIREBASE);fb=firebase.auth();fb.onAuthStateChanged(u=>{if(!u)return;if(u.displayName)enter(u.displayName);else{view(1);$('authbox').hidden=true;$('namebox').hidden=false}})}
+function social(id){if(!ready())return;const p=id=='google.com'?new firebase.auth.GoogleAuthProvider():new firebase.auth.OAuthProvider(id);fb.signInWithPopup(p).catch(fail)}
+function emailAuth(){if(!ready())return;const e=$('email').value,p=$('pass').value;(signup?fb.createUserWithEmailAndPassword(e,p):fb.signInWithEmailAndPassword(e,p)).catch(fail)}
+function reset(){if(!ready())return;const e=$('email').value;if(!e)return note('Type your email first.');fb.sendPasswordResetEmail(e).then(()=>note('Check your email for a reset link.')).catch(fail)}
+function swapMode(){signup=!signup;$('go').textContent=signup?'Sign up':'Sign in';$('swap').textContent=signup?'Sign in':'Sign up';$('ask').textContent=signup?'Already have an account?':"Don't have an account?";note('')}
+function saveName(){const n=clean($('gname').value).trim();if(n)fb.currentUser.updateProfile({displayName:n}).then(()=>enter(n))}
+function signOut(){(fb?fb.signOut():Promise.resolve()).then(()=>location.reload())}
 const TEST=3,done=[];let rnd=0,tab='gp';picks.sp=[];CARDS.sp=['Sprint calls (half points)','D',CARDS.gp[2].map(l=>l.replace('25','12.5').replace('18','9').replace('15','7.5').replace('10','5').replace(' 5 pts',' 2.5 pts'))];
 const when=d=>new Date(d).toLocaleString([], {weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 const map=(i,w)=>`<svg viewBox="0 0 240 130" width="${w}"><path d="${DATA.maps[i]}" fill="none" stroke="#ed1c24" stroke-width="3" stroke-linejoin="round"/></svg>`;
@@ -45,3 +56,4 @@ const g=w.gp,n=x=>D[x]?.name||x;say(`Round ${rnd+1} (${g.live?'live API':'saved 
 rnd++;picks.gp=[];picks.sp=[];locked.gp=locked.sp=false;tab='gp';busy=false;draw();go('standings')}
 async function calendar(){try{const r=(await (await fetch('https://raw.githubusercontent.com/sportstimes/f1/main/_db/f1/2026.json')).json()).races;if(r.length==DATA.cal.length){DATA.cal=r.map(x=>[x.name,x.sessions.gp,+('sprint' in x.sessions)]);weekend()}}catch(e){}}
 initAuth();draw();calendar();
+function view(n){$('land').hidden=!!n;$('login').hidden=!n;$('gate').scrollTop=0}
