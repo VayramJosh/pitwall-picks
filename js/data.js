@@ -7,3 +7,6 @@ const PREV={D:[1,3,81,63,16,44,12,23,55,14,27,6,87,30,31,18,10,5,43,41,11,77].ma
 const SAVED=[{gp:{order:'63 12 16 44 1 3 87 41 5 10',pole:'63',fl:'3'}},{gp:{order:'12 63 44 16 87 10 30 6 55 43',pole:'12',fl:'12'},sp:{order:'63 16 44 1 12 81 30 87 3 31',pole:'63',fl:null}},{gp:{order:'12 81 16 63 1 44 10 3 30 31',pole:'12',fl:'12'}}];
 const BOTN=['Kofi (demo)','Ama (demo)','Yaw (demo)','Esi (demo)'],FAV=['63','12','16','44','1','81','3'];
 const BS=[[['MER','FER','MCL','WIL','AST'],['12','63','44','87','14']],[['FER','MCL','MER','HAA','RBR'],['16','12','63','41','3']],[['MER','MCL','RBR','ALP','WIL'],['63','1','3','10','23']],[['MCL','FER','RBR','RB','AST'],['1','44','63','30','18']]];
+const OWNER='vayramjosh'; // your name in the footer
+const WHATSAPP=''; // paste your group invite link
+const BG_IMAGES={}; // your own photos by round, e.g. {1:'images/bg/australia.jpg'}
