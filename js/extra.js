@@ -17,17 +17,26 @@ const baseSignIn=signIn;signIn=function(n){baseSignIn(n);const p=fb&&fb.currentU
 const WHY={'invalid-credential':'Wrong email or password. If you joined with Google, use the Google button.','email-already-in-use':'That email already has an account. Sign in instead.','weak-password':'Use at least 6 characters.','invalid-email':'Check the email address.','too-many-requests':'Too many tries. Wait a few minutes.','unauthorized-domain':'This web address is not authorised in Firebase.'};
 fail=e=>{const t=WHY[(e.code||'').replace('auth/','')]||e.message;note(t);toast(t)};
 reset=function(){if(!ready())return;const e=$('email').value.trim();if(!e)return note('Type your email first.');fb.sendPasswordResetEmail(e).then(()=>note('If that email has an account, a reset link is on its way. Check spam too.')).catch(fail)};
-const J='https://api.jolpi.ca/ergast/f1/';
+const J='https://api.jolpi.ca/ergast/f1/2027';
 const pull=async u=>(await (await fetch(J+u)).json()).MRData;
-let target=null;
-async function live(){calendar();
-try{const r=(await pull('2026/last/results.json')).RaceTable.Races[0];$('lastRace').innerHTML=`<h3>${r.raceName}</h3><ol>${r.Results.slice(0,5).map(x=>`<li>${x.Driver.givenName} ${x.Driver.familyName}</li>`).join('')}</ol><a href="${hi(r.raceName)}" target="_blank" rel="noopener">Watch highlights</a>`}catch(e){$('lastRace').textContent='Live results are unavailable right now.'}
-try{const s=(await pull('2026/driverstandings.json')).StandingsTable.StandingsLists[0].DriverStandings;$('liveDrivers').innerHTML='<h3>Drivers</h3><ol>'+s.slice(0,5).map(x=>`<li>${x.Driver.givenName} ${x.Driver.familyName} · ${x.points}</li>`).join('')+'</ol>'}catch(e){$('liveDrivers').textContent='Live standings are unavailable right now.'}
-let list=DATA.cal.map(c=>({n:c[0]+' Grand Prix',d:new Date(c[1])}));
-try{list=list.concat((await pull('2027.json')).RaceTable.Races.map(r=>({n:r.raceName,d:new Date(r.date+'T'+(r.time||'12:00:00Z'))})))}catch(e){}
-target=list.find(x=>x.d>Date.now())||null;tick()}
-function tick(){if(!target){$('count').innerHTML='<h3>Season complete</h3><p>Next season’s dates are not available yet.</p>';return}let s=Math.max(0,(target.d-Date.now())/1000|0);const d=s/86400|0,hh=s%86400/3600|0,m=s%3600/60|0;
-$('count').innerHTML=`<div class="eye">Next race weekend</div><h3>${target.n}</h3><h2>${d}d ${hh}h ${m}m ${s%60}s</h2><p>${target.d.toLocaleString([],{dateStyle:'medium',timeStyle:'short'})} · ${Intl.DateTimeFormat().resolvedOptions().timeZone}</p>`}
+const top=(title,rows)=>`<h3>${title}</h3><ol>${rows.map(r=>`<li>${r}</li>`).join('')}</ol>`;
+const showLast=(name,rows)=>$('lastRace').innerHTML=`<div class="eye">Last race</div>${top(name,rows)}<a href="${hi(name)}" target="_blank" rel="noopener">Watch highlights</a>`;
+const showTables=(label,d,c)=>$('liveDrivers').innerHTML=`<div class="eye">${label}</div>${top('Drivers',d)}${top('Constructors',c)}`;
+showLast('Abu Dhabi Grand Prix',['Max Verstappen','Oscar Piastri','Kimi Antonelli']);
+showTables('2026 final standings',['Kimi Antonelli · 442','Max Verstappen · 341','George Russell · 294'],['Mercedes · 736','Ferrari · 545','Red Bull · 485']);
+const EVENTS=[['Pre-season testing, Bahrain','2027-02-24T07:00:00Z'],['Bahrain Grand Prix','2027-03-14T15:00:00Z']];
+function tick(){const e=EVENTS.find(v=>new Date(v[1])>Date.now());if(!e){$('count').innerHTML='<h3>The 2027 season is under way</h3>';return}
+const s=(new Date(e[1])-Date.now())/1000|0;$('count').innerHTML=`<div class="eye">Countdown to</div><h3>${e[0]}</h3><h2>${s/86400|0}d ${s%86400/3600|0}h ${s%3600/60|0}m ${s%60}s</h2><p>${new Date(e[1]).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}</p>`}
+async function live(){calendar();tick();
+try{const r=(await pull('/last/results.json')).RaceTable.Races[0];if(r)showLast(r.raceName,r.Results.slice(0,3).map(v=>v.Driver.givenName+' '+v.Driver.familyName))}catch(e){}
+try{const d=(await pull('/driverstandings.json')).StandingsTable.StandingsLists[0].DriverStandings,c=(await pull('/constructorstandings.json')).StandingsTable.StandingsLists[0].ConstructorStandings;
+showTables('2027 standings',d.slice(0,3).map(v=>v.Driver.givenName+' '+v.Driver.familyName+' · '+v.points),c.slice(0,3).map(v=>v.Constructor.name+' · '+v.points))}catch(e){}}
+// one scene per round: symbol, movement, caption
+const SCENES='🦢 glide Black swans on Albert Park lake|🏮 rise Lanterns in Shanghai|🌸 fall Cherry blossom at Suzuka|🦩 glide Miami flamingos|🍁 fall Maple leaves in Montreal|⛵ glide Yachts in Monaco harbour|☀️ rise Barcelona sunshine|🐄 glide Cows in the Styrian hills|🌧️ fall Silverstone rain|🌲 glide The Ardennes forest|🌻 rise Hungarian sunflowers|🌷 rise Dutch tulips|🍃 fall Leaves in Monza park|💃 glide Flamenco in Madrid|🔥 rise Azerbaijan, land of fire|🌺 fall Hibiscus in Malaysia|✨ rise Singapore city lights|⭐ fall The Lone Star of Texas|🌼 fall Mexican marigolds|🎊 fall Carnival in Brazil|🎲 fall Las Vegas dice|🌙 rise Night in Qatar|🐪 glide Camels in Abu Dhabi'.split('|');
+let shown=-1;
+function scene(){if(shown==rnd)return;shown=rnd;const [s,m,...c]=SCENES[rnd].split(' ');let el=$('scene');if(!el){el=Object.assign(document.createElement('div'),{id:'scene'});document.querySelector('.hero').prepend(el)}
+el.className=m+(rnd?'':' swans');el.innerHTML=Array.from({length:12},(_,i)=>`<i style="left:${i*8.3}%;top:${m=='glide'?55+i*7%35:0}%;animation-delay:-${i*7%12}s;animation-duration:${10+i%5*2}s;font-size:${22+i%3*10}px">${s}</i>`).join('')+`<small>${c.join(' ')}</small>`}
+const flagWeekend=weekend;weekend=function(){flagWeekend();scene()};
 $('foot').innerHTML=`${WHATSAPP?`<a class="wa" href="${WHATSAPP}" target="_blank" rel="noopener">Join the WhatsApp group</a>`:'<button class="wa" onclick="toast(\'WhatsApp link coming soon\')">Join the WhatsApp group</button>'}<p>© ${new Date().getFullYear()} ${OWNER} · Unofficial fan project</p>`;
 document.querySelector('nav').insertAdjacentHTML('afterbegin','<a href="#live">Live</a>');
 if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const o=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');o.unobserve(e.target)}}),{threshold:.05});document.querySelectorAll('section h2,section .grid,#cal,#table').forEach(el=>{el.classList.add('rise');o.observe(el)})}

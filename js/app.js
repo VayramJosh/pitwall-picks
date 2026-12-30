@@ -16,7 +16,7 @@ function enter(n){if(!clean(n).trim())return;signIn(n.trim());$('gate').style.di
 let fb=null,signup=false;
 const note=t=>$('msg').textContent=t;
 function ready(){if(!fb)note('Sign-in is not set up yet. Continue as guest for now.');return fb}
-const fail=e=>note(e.message.replace('Firebase: ',''));
+function fail(e){note(e.message.replace('Firebase: ',''))}
 function initAuth(){if(!FIREBASE.apiKey||!window.firebase)return;firebase.initializeApp(FIREBASE);fb=firebase.auth();fb.onAuthStateChanged(u=>{if(!u)return;if(u.displayName)enter(u.displayName);else{view(1);$('authbox').hidden=true;$('namebox').hidden=false}})}
 function social(id){if(!ready())return;const p=id=='google.com'?new firebase.auth.GoogleAuthProvider():new firebase.auth.OAuthProvider(id);fb.signInWithPopup(p).catch(fail)}
 function emailAuth(){if(!ready())return;const e=$('email').value,p=$('pass').value;(signup?fb.createUserWithEmailAndPassword(e,p):fb.signInWithEmailAndPassword(e,p)).catch(fail)}
@@ -25,7 +25,7 @@ function swapMode(){signup=!signup;$('go').textContent=signup?'Sign up':'Sign in
 function saveName(){const n=clean($('gname').value).trim();if(n)fb.currentUser.updateProfile({displayName:n}).then(()=>enter(n))}
 function signOut(){(fb?fb.signOut():Promise.resolve()).then(()=>location.reload())}
 const TEST=3,done=[];let rnd=0,tab='gp';picks.sp=[];CARDS.sp=['Sprint calls (half points)','D',CARDS.gp[2].map(l=>l.replace('25','12.5').replace('18','9').replace('15','7.5').replace('10','5').replace(' 5 pts',' 2.5 pts'))];
-const when=d=>new Date(d).toLocaleString([], {weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const when=d=>new Date(d).toLocaleString('en-GB', {timeZoneName:'short',weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 const map=(i,w)=>`<svg viewBox="0 0 240 130" width="${w}"><path d="${DATA.maps[i]}" fill="none" stroke="#ed1c24" stroke-width="3" stroke-linejoin="round"/></svg>`;
 const V=[25,18,15,12,10,8,6,4,2,1],SV=[8,7,6,5,4,3,2,1];
 function champ(){const d={},t={};Object.keys(D).forEach(n=>d[n]=0);Object.keys(T).forEach(k=>t[k]=0);done.forEach(w=>[[w.gp,V],[w.sp,SV]].forEach(([r,v])=>r&&v.forEach((pt,i)=>{const n=r.order[i];if(D[n]){d[n]+=pt;t[D[n].team]+=pt}})));
@@ -39,7 +39,7 @@ done.forEach((w,r)=>{const got=rows.map(p=>{let pts=0;['gp','sp'].forEach(k=>{if
 rows.sort((a,b)=>b.pts-a.pts);$('table').innerHTML='<tr><th>Pos</th><th>Player</th><th>Race wins</th><th>Perfect picks</th><th>Points</th><th>Season (provisional)</th></tr>'+rows.map((r,i)=>`<tr class="${r.me?'me':''}"><td>${i+1}</td><td>${r.n}</td><td>${r.wins}</td><td>${r.perfect}</td><td><b>${r.pts}</b></td><td>${r.s}</td></tr>`).join('');
 const list=(title,keys,pts,name)=>`<div class="box"><h3>${title}</h3><table>${keys.slice(0,10).map((k,i)=>`<tr style="border-left:4px solid ${col(name,k)}"><td>${i+1}</td><td>${name=='T'?T[k][0]:D[k].name}</td><td>${pts[k]}</td></tr>`).join('')}</table></div>`;
 $('f1').innerHTML=done.length?list("Drivers' championship",c.dr,c.d,'D')+list("Constructors' championship",c.tr,c.t,'T'):''}
-function weekend(){const [n,d,s]=DATA.cal[rnd],over=rnd>=TEST;$('next').innerHTML=`<div class="eye">Next up · round ${rnd+1} of ${DATA.cal.length}</div>${map(rnd,'100%')}<h3>${n} Grand Prix</h3><p>${when(d)} (your time)${s?' · sprint weekend':''}</p>`;
+function weekend(){const [n,d,s]=DATA.cal[rnd],over=rnd>=TEST;$('next').innerHTML=`<div class="eye">Next up · round ${rnd+1} of ${DATA.cal.length}</div>${map(rnd,'100%')}<h3>${n} Grand Prix</h3><p>${when(d)}${s?' · sprint weekend':''}</p>`;
 $('rname').textContent=`Round ${rnd+1}: ${n} Grand Prix`;if(!s||over)tab='gp';
 $('tabs').innerHTML=['gp','sp'].map(k=>`<button class="${tab==k?'':'alt'}" ${k=='sp'&&!s?'disabled':''} onclick="tab='${k}';draw()">${k=='gp'?'Grand Prix':'Sprint'}</button> `).join('');
 $('cal').innerHTML='<div style="overflow:auto"><table><tr><th>Round</th><th>Track</th><th>Grand Prix</th><th>Race time</th><th>Status</th></tr>'+DATA.cal.map(([n,d],i)=>`<tr class="${i==rnd?'me':''}"><td>${i+1}</td><td>${map(i,80)}</td><td>${n}</td><td>${when(d)}</td><td>${i<rnd?'Done · winner '+D[done[i].gp.order[0]].name:i==rnd?'Next':'Upcoming'}</td></tr>`).join('')+'</table></div>'}
