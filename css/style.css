@@ -36,3 +36,19 @@ footer{text-align:center;padding:28px}.wa{display:inline-block;background:#25d36
 #scene.swans{background:linear-gradient(transparent 55%,#1b4a6b88)}#scene.swans i{opacity:.9;filter:brightness(.2) drop-shadow(0 0 2px #9cc)}
 @keyframes fall{from{top:-10%;transform:rotate(0)}to{top:105%;transform:rotate(360deg)}}@keyframes rise{from{top:105%}to{top:-10%}}@keyframes glide{from{transform:translateX(100%)}to{transform:translateX(-10%)}}
 @media(prefers-reduced-motion:reduce){#scene i{animation:none!important;display:none}}
+
+html{background:var(--bg)}body{background:transparent}
+#bg{position:fixed;inset:0;z-index:-1;overflow:hidden}#bg div{position:absolute;inset:0;background:var(--photo,linear-gradient(135deg,#3a0d18,#101115 50%,#0d2a3a)) center/cover;animation:drift 30s ease-in-out infinite alternate}
+#bg:after{content:"";position:absolute;inset:0;background:linear-gradient(#10111580,#1011156b 50%,#101115a6)}
+@keyframes drift{to{transform:scale(1.12) translate(-1.5%,-1%)}}
+#gate{background:linear-gradient(#101115c4,#101115c4),var(--photo,none) center/cover,var(--bg)}
+header{background:#101115e6}.box,.hero .box,#table,#cal{background-color:#18191ee6}p,.eye,th{color:#d2d2d8}h1,h2{text-shadow:0 2px 12px #000}
+#credit{display:block;text-align:right;font-size:11px;padding:4px 12px;color:#bbb}
+.helm{display:inline-flex;align-items:center;gap:6px;vertical-align:middle}.helm svg{width:40px}.helm b{font-size:22px}#lastRace ol,#liveDrivers ol{list-style-position:inside;padding:0;line-height:2.8}li .badge{display:inline-grid;vertical-align:middle}
+@media(prefers-reduced-motion:reduce){#bg div{animation:none}}
+.dnum{display:inline-block;min-width:44px;margin:0 28px 0 8px;font-size:24px}.badge{position:relative}.logoimg{position:absolute;inset:0;object-fit:contain!important;background:#fff;padding:3px}li .badge,td .badge{display:inline-grid;vertical-align:middle;width:40px;height:40px;margin:0 6px 0 0;border-radius:8px}
+#lastRace li .badge,#liveDrivers li .badge{height:33px}
+#liveDrivers ol:last-of-type li{line-height:62px}
+section,header{border-bottom:0}footer{border-top:1px solid var(--line)}
+#bg div{animation:none}
+#credit{display:none}
