@@ -1,0 +1,30 @@
+// Paste into Firebase console > Firestore Database > Rules, then Publish.
+// Change ADMIN_EMAIL to the Google account you sign in with.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function admin() { return signedIn() && request.auth.token.email_verified && request.auth.token.email == 'ADMIN_EMAIL'; }
+    function closes(r) { return timestamp.value([1804865400000, 1805562000000, 1806643800000, 1807252200000, 1807948800000, 1809201600000, 1810931400000, 1812119400000, 1813417200000, 1814542200000, 1815228000000, 1816437600000, 1817042400000, 1819981800000, 1820671200000, 1821873600000, 1822482000000, 1823086800000, 1824325200000, 1824930000000, 1825439400000, 1826683200000, 1827855000000, 1828445400000][r - 1]); }
+    function goodPicks() { return request.resource.data.uid == request.auth.uid && request.resource.data.picks is list && request.resource.data.picks.size() == 5; }
+    match /players/{id} {
+      allow read: if signedIn();
+      allow write: if signedIn() && request.auth.uid == id && request.resource.data.keys().hasOnly(['name']) && request.resource.data.name is string && request.resource.data.name.size() <= 20;
+    }
+    match /picks/{id} {
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid || request.time > closes(resource.data.round));
+      allow create: if signedIn() && goodPicks() && request.resource.data.kind in ['gp', 'sp']
+        && id == string(request.resource.data.round) + '_' + request.auth.uid + '_' + request.resource.data.kind
+        && request.time < closes(request.resource.data.round);
+    }
+    match /season/{id} {
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid || request.time > closes(1));
+      allow create: if signedIn() && goodPicks() && request.resource.data.kind in ['con', 'drv']
+        && id == request.auth.uid + '_' + request.resource.data.kind && request.time < closes(1);
+    }
+    match /results/{round} {
+      allow read: if signedIn();
+      allow write: if admin();
+    }
+  }
+}

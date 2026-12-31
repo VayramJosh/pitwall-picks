@@ -17,7 +17,7 @@ let fb=null,signup=false;
 const note=t=>$('msg').textContent=t;
 function ready(){if(!fb)note('Sign-in is not set up yet. Continue as guest for now.');return fb}
 function fail(e){note(e.message.replace('Firebase: ',''))}
-function initAuth(){if(!FIREBASE.apiKey||!window.firebase)return;firebase.initializeApp(FIREBASE);fb=firebase.auth();fb.onAuthStateChanged(u=>{if(!u)return;if(u.displayName)enter(u.displayName);else{view(1);$('authbox').hidden=true;$('namebox').hidden=false}})}
+function initAuth(){if(!FIREBASE.apiKey||!window.firebase)return;firebase.initializeApp(FIREBASE);fb=firebase.auth();fb.onAuthStateChanged(u=>{if(!u)return;const ask=()=>{view(1);$('authbox').hidden=true;$('namebox').hidden=false;$('gname').value=clean((u.displayName||'').split(' ')[0])};firebase.firestore().collection('players').doc(u.uid).get().then(d=>d.exists?enter(d.data().name):ask()).catch(ask)})}
 function social(id){if(!ready())return;const p=id=='google.com'?new firebase.auth.GoogleAuthProvider():new firebase.auth.OAuthProvider(id);fb.signInWithPopup(p).catch(fail)}
 function emailAuth(){if(!ready())return;const e=$('email').value,p=$('pass').value;(signup?fb.createUserWithEmailAndPassword(e,p):fb.signInWithEmailAndPassword(e,p)).catch(fail)}
 function reset(){if(!ready())return;const e=$('email').value;if(!e)return note('Type your email first.');fb.sendPasswordResetEmail(e).then(()=>note('Check your email for a reset link.')).catch(fail)}
